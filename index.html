@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#120c2a">
+  <title>Alfabeto Mágico-TARCÍSIO MOREIRA</title>
+  <style>
+    :root {
+      --bg: #120c2a; --text: #fff; --green: #32d264; --blue: #3778e6; 
+      --orange: #ff9632; --red: #ff4646; --gray: #28283c; --purple: #b464dc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+      height: 100dvh; display: flex; justify-content: center; align-items: center;
+      overflow: hidden; touch-action: manipulation;
+    }
+    .screen {
+      display: none; width: 100%; max-width: 600px; padding: 16px;
+      text-align: center; height: 100%; flex-direction: column; justify-content: center; align-items: center;
+    }
+    .screen.active { display: flex; }
+    h1 { font-size: 2rem; color: var(--orange); margin-bottom: 10px; }
+    h2 { font-size: 1.4rem; color: var(--orange); margin-bottom: 12px; }
+    p { font-size: 1.1rem; margin-bottom: 16px; color: #ccc; }
+    .btn {
+      background: var(--blue); color: white; border: none; padding: 14px 18px; margin: 6px 0;
+      width: 100%; max-width: 380px; border-radius: 14px; font-size: 1.05rem; font-weight: 600;
+      cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.4); transition: transform 0.1s, filter 0.1s;
+    }
+    .btn:active { transform: translateY(4px); box-shadow: none; filter: brightness(0.9); }
+    .btn.green { background: var(--green); }
+    .btn.orange { background: var(--orange); }
+    .btn.red { background: var(--red); }
+    .btn.purple { background: var(--purple); }
+    .btn.gray { background: var(--gray); }
+    .game-header {
+      display: flex; justify-content: space-between; align-items: center;
+      width: 100%; padding: 12px; background: var(--gray); border-radius: 12px; margin-bottom: 16px; font-weight: bold;
+    }
+    .input-box {
+      background: #1e1e46; border: 2px solid #444; border-radius: 16px; padding: 16px;
+      width: 100%; max-width: 400px; margin: 12px 0; font-size: 2rem; text-align: center;
+      min-height: 70px; display: flex; align-items: center; justify-content: center;
+    }
+    .input-field {
+      background: transparent; border: none; color: white; font-size: 2rem; text-align: center;
+      width: 100%; outline: none; text-transform: uppercase; caret-color: var(--orange);
+    }
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+    .hint { color: var(--orange); font-size: 1rem; margin: 8px 0; min-height: 20px; }
+    .feedback { font-size: 1.6rem; font-weight: bold; margin: 12px 0; transition: opacity 0.2s; }
+    .feedback.correct { color: var(--green); }
+    .feedback.wrong { color: var(--red); }
+    @media (max-width: 420px) { h1 { font-size: 1.6rem; } .btn { font-size: 0.95rem; padding: 12px 14px; } }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- MENU -->
+    <div id="menu" class="screen active">
+        <h1>ALFABETO MÁGICO</h1>
+       <h1>copyright TARCÍSIO MOREIRA</h1>
+      <p>Ouça, use a dica e digite!</p>
+      <button class="btn" onclick="iniciarModo('LETRAS')">🔤 LETRAS</button>
+      <button class="btn green" onclick="iniciarModo('SILABAS_SIMPLES')">🔡 SÍLABAS SIMPLES</button>
+      <button class="btn orange" onclick="iniciarModo('SILABAS_COMPLEXAS')">🔣 SÍLABAS COMPLEXAS</button>
+      <button class="btn red" onclick="iniciarModo('PALAVRAS')">📝 PALAVRAS</button>
+      <button class="btn purple" onclick="mostrarTela('ESCOLHA_DESAFIO')">⚔️ DESAFIO 2 JOGADORES</button>
+    </div>
+
+    <!-- ESCOLHA DESAFIO -->
+    <div id="escolha" class="screen">
+      <h2>ESCOLHA O MODO DO DESAFIO</h2>
+      <button class="btn" onclick="iniciarModo('LETRAS', 2)">🔤 LETRAS</button>
+      <button class="btn green" onclick="iniciarModo('SILABAS_SIMPLES', 2)">🔡 SÍLABAS SIMPLES</button>
+      <button class="btn orange" onclick="iniciarModo('SILABAS_COMPLEXAS', 2)">🔣 SÍLABAS COMPLEXAS</button>
+      <button class="btn red" onclick="iniciarModo('PALAVRAS', 2)">📝 PALAVRAS</button>
+      <button class="btn gray" onclick="mostrarTela('MENU')">🏠 VOLTAR AO MENU</button>
+    </div>
+
+    <!-- JOGANDO -->
+    <div id="game" class="screen">
+      <div class="game-header" id="gameHeader"></div>
+      <div class="input-box">
+        <input type="text" id="inputField" class="input-field" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="...">
+      </div>
+      <div id="hintArea" class="hint"></div>
+      <div id="feedbackArea" class="feedback"></div>
+      <div class="controls">
+        <button class="btn orange" onclick="mostrarDica()">💡 DICA</button>
+        <button class="btn" onclick="falarPergunta()">🔊 OUVIR</button>
+        <button class="btn gray" onclick="voltarMenu()">🏠 VOLTAR</button>
+      </div>
+      <button class="btn green" id="actionBtn" onclick="acaoPrincipal()" style="margin-top: 12px; width: 100%; max-width: 320px;">✓ CONFERIR</button>
+    </div>
+
+    <!-- FIM -->
+    <div id="end" class="screen">
+      <h1>🎉 FIM DE JOGO! 🎉</h1>
+      <div id="endContent"></div>
+      <button class="btn green" onclick="reiniciar()">🔄 JOGAR NOVAMENTE</button>
+      <button class="btn" onclick="mostrarTela('MENU')" style="margin-top: 10px;">🏠 MENU</button>
+    </div>
+  </div>
+
+  <script>
+    // 📦 DADOS DO JOGO
+    const DADOS = {
+      "LETRAS": {"A":"Abacaxi","B":"Bola","C":"Casa","D":"Dado","E":"Escola","F":"Foca","G":"Gato","H":"Hipopótamo","I":"Igreja","J":"Jacaré","K":"Ketchup","L":"Laranja","M":"Macaco","N":"Navio","O":"Ovo","P":"Pato","Q":"Queijo","R":"Rato","S":"Sol","T":"Tigre","U":"Uva","V":"Vaca","W":"Wi-Fi","X":"Xícara","Y":"Yoga","Z":"Zebra"},
+      "SILABAS_SIMPLES": {"BA":"Baleia","BE":"Bebê","BI":"Bicicleta","BO":"Boneca","BU":"Bule","CA":"Cavalo","CE":"Cenoura","CI":"Circo","CO":"Coelho","CU":"Cuca","DA":"Dama","DE":"Dedo","DI":"Dino","DO":"Dona","DU":"Duna","FA":"Faca","FE":"Fera","FI":"Fita","FO":"Fogo","FU":"Fuso","GA":"Gaita","GE":"Gema","GI":"Gira","GO":"Gota","GU":"Guru","HA":"Havaí","HE":"Hélio","HI":"Hino","HO":"Horta","HU":"Hula","JA":"Jaca","JE":"Jeju","JI":"Jiboia","JO":"Jogo","JU":"Jururu","LA":"Lagoa","LE":"Lego","LI":"Lima","LO":"Loiça","LU":"Lua","MA":"Manga","ME":"Mela","MI":"Mico","MO":"Mola","MU":"Mula","NA":"Nave","NE":"Neta","NI":"Ninho","NO":"Nó","NU":"Nuvem","PA":"Pão","PE":"Pedaço","PI":"Pipa","PO":"Pote","PU":"Pula","QA":"Quack","QE":"Que","QI":"Quim","QO":"Quórum","QU":"Quente","RA":"Rã","RE":"Rema","RI":"Riso","RO":"Roda","RU":"Rumo","SA":"Saco","SE":"Seda","SI":"Sino","SO":"Sopa","SU":"Suco","TA":"Taco","TE":"Teto","TI":"Tigre","TO":"Tolo","TU":"Tubarão","VA":"Vaso","VE":"Vela","VI":"Vida","VO":"Vovô","VU":"Vuvuzela","XA":"Xadrez","XE":"Xexéu","XI":"Xícara","XO":"Xoxó","XU":"Xuxu","ZA":"Zaga","ZE":"Zebra","ZI":"Zigzag","ZO":"Zoológico","ZU":"Zumbi"},
+      "SILABAS_COMPLEXAS": {"BRA":"Brasil","BRE":"Breu","BRI":"Brilho","BRO":"Bronca","BRU":"Bruto","CRA":"Cravo","CRE":"Creme","CRI":"Criança","CRO":"Crosta","CRU":"Cruz","DRA":"Drama","DRE":"Dreno","DRI":"Drink","DRO":"Drops","DRU":"Druida","FRA":"Fruta","FRE":"Freio","FRI":"Frio","FRO":"Fronha","FRU":"Fruta","GRA":"Grama","GRE":"Grelha","GRI":"Grito","GRO":"Grota","GRU":"Grupo","PRA":"Prato","PRE":"Preto","PRI":"Primo","PRO":"Prova","PRU":"Prumo","TRA":"Trama","TRE":"Treino","TRI":"Trilho","TRO":"Troca","TRU":"Trufa","BLA":"Blusa","BLE":"Blecaute","BLI":"Blitz","BLO":"Bloco","BLU":"Blusa","CLA":"Clave","CLE":"Clementina","CLI":"Clique","CLO":"Cloro","CLU":"Clube","FLA":"Flauta","FLE":"Flecha","FLI":"Fliperama","FLO":"Flor","FLU":"Flui","PLA":"Plano","PLE":"Plexo","PLI":"Plissado","PLO":"Plotar","PLU":"Pluma","SPL":"Splash","STR":"Street","SCR":"Screen","SPR":"Spray","SHR":"Shrimp"},
+      "PALAVRAS": [["AMIGO","Pessoa que gostamos muito"],["SOL","Estrela que ilumina o dia"],["LIVRO","Usamos para ler histórias"],["DUCHA","Usamos para tomar banho"],["CADERNO","Onde escrevemos na escola"],["LÁPIS","Usamos para escrever e apagar"],["BORRACHA","Apaga o que está errado"],["MOCHILA","Carregamos nossos materiais"]]
+    };
+
+    // 🎮 ESTADO DO JOGO
+    const estado = {
+      tela: 'MENU', modo: '', fila: [], perguntaAtual: null, entrada: '',
+      feedback: '', mostrarDica: false, pontos: 0, modoJogadores: 1,
+      jogadorAtual: 1, pontosP1: 0, pontosP2: 0, timerClick: 0
+    };
+
+    // 🖼️ ELEMENTOS DOM
+    const els = {
+      menu: document.getElementById('menu'), escolha: document.getElementById('escolha'),
+      game: document.getElementById('game'), end: document.getElementById('end'),
+      input: document.getElementById('inputField'), hint: document.getElementById('hintArea'),
+      feedback: document.getElementById('feedbackArea'), actionBtn: document.getElementById('actionBtn'),
+      header: document.getElementById('gameHeader'), endContent: document.getElementById('endContent')
+    };
+
+    // 🔊 VOZ NATIVA
+    const voz = window.speechSynthesis;
+    function falar(texto) {
+      if (!texto || !voz) return;
+      voz.cancel();
+      const u = new SpeechSynthesisUtterance(texto);
+      u.lang = 'pt-BR'; u.rate = 0.95;
+      try { voz.speak(u); } catch(e) {}
+    }
+
+    // 🛠️ UTILITÁRIOS
+    function embaralhar(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+    function mostrarTela(nome) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const mapa = { 'MENU': els.menu, 'ESCOLHA_DESAFIO': els.escolha, 'JOGANDO': els.game, 'FIM': els.end };
+      if (mapa[nome]) {
+        mapa[nome].classList.add('active');
+        if (nome === 'JOGANDO') setTimeout(() => els.input.focus(), 150);
+      }
+      estado.tela = nome;
+    }
+    function voltarMenu() { mostrarTela('MENU'); }
+
+    // 🎲 LÓGICA PRINCIPAL
+    function iniciarModo(modo, jogadores = 1) {
+      estado.modo = modo; estado.modoJogadores = jogadores;
+      estado.pontos = 0; estado.pontosP1 = 0; estado.pontosP2 = 0; estado.jogadorAtual = 1;
+      estado.fila = modo === 'PALAVRAS' ? [...DADOS.PALAVRAS] : Object.entries(DADOS[modo]);
+      embaralhar(estado.fila);
+      mostrarTela('JOGANDO'); // ✅ CORREÇÃO: abre a tela do jogo
+      proximoItem();
+    }
+
+    function proximoItem() {
+      estado.entrada = ''; estado.feedback = ''; estado.mostrarDica = false;
+      els.input.value = ''; els.hint.textContent = ''; els.feedback.textContent = ''; els.feedback.className = 'feedback';
+      if (estado.fila.length === 0) {
+        mostrarFim(); return;
+      }
+      estado.perguntaAtual = estado.fila.shift();
+      renderizarJogo();
+      setTimeout(falarPergunta, 300); // delay pequeno para evitar bloqueio de autoplay
+    }
+
+    function falarPergunta() {
+      if (!estado.perguntaAtual) return;
+      const [chave, valor] = estado.perguntaAtual;
+      const j = estado.modoJogadores === 2 ? `Jogador ${estado.jogadorAtual}, ` : '';
+      if (estado.modo === 'LETRAS') falar(`${j}Digite a letra... ${chave}`);
+      else if (estado.modo.startsWith('SILABAS')) falar(`${j}Digite a sílaba... ${chave}`);
+      else falar(`${j}Qual é a palavra? Dica: ${valor}`);
+    }
+
+    function gerarDica() {
+      if (!estado.perguntaAtual) return '';
+      const [chave, valor] = estado.perguntaAtual;
+      if (estado.modo === 'PALAVRAS') return `Dica: ${valor} | ${chave.length} letras`;
+      const mask = '_'.repeat(chave.length);
+      const resto = valor.length > chave.length ? valor.slice(chave.length) : '';
+      return `Exemplo: ${mask}${resto}`;
+    }
+
+    function verificar() {
+      if (!estado.entrada.trim()) return;
+      const correto = estado.perguntaAtual[0].toUpperCase();
+      const chute = estado.entrada.trim().toUpperCase();
+      if (chute === correto) {
+        estado.feedback = 'CORRETO!';
+        estado.modoJogadores === 2 ? (estado.jogadorAtual === 1 ? estado.pontosP1 += 10 : estado.pontosP2 += 10) : estado.pontos += 10;
+        falar('Muito bem!');
+      } else {
+        estado.feedback = `ERA: ${correto}`;
+        falar(`A resposta era ${correto}`);
+      }
+      renderizarJogo();
+    }
+
+    function acaoPrincipal() {
+      const now = Date.now();
+      if (now - estado.timerClick < 500) return;
+      estado.timerClick = now;
+      if (estado.feedback) {
+        if (estado.modoJogadores === 2 && estado.fila.length > 0) estado.jogadorAtual = estado.jogadorAtual === 1 ? 2 : 1;
+        proximoItem();
+      } else verificar();
+    }
+
+    function mostrarDica() { estado.mostrarDica = true; els.hint.textContent = gerarDica(); }
+
+    // 📐 RENDERIZAÇÃO
+    function renderizarJogo() {
+      els.actionBtn.textContent = estado.feedback ? 'PRÓXIMO ➤' : '✓ CONFERIR';
+      els.actionBtn.style.background = estado.feedback ? 'var(--green)' : 'var(--orange)';
+      els.feedback.textContent = estado.feedback;
+      els.feedback.className = estado.feedback.includes('CORRETO') ? 'feedback correct' : estado.feedback ? 'feedback wrong' : 'feedback';
+      let header = '';
+      if (estado.modoJogadores === 2) {
+        const c1 = estado.jogadorAtual === 1 ? 'var(--blue)' : 'var(--gray)';
+        const c2 = estado.jogadorAtual === 2 ? 'var(--red)' : 'var(--gray)';
+        const vCor = estado.jogadorAtual === 1 ? 'var(--blue)' : 'var(--red)';
+        header = `<span style="color:${c1}">P1: ${estado.pontosP1}</span><span style="color:${vCor}">👤 VEZ: J${estado.jogadorAtual}</span><span style="color:${c2}">P2: ${estado.pontosP2}</span>`;
+      } else {
+        const m = estado.modo.replace('SILABAS_', '').replace('_', ' ');
+        header = `<span>Pontos: ${estado.pontos}</span><span style="color:var(--blue)">Modo: ${m}</span>`;
+      }
+      els.header.innerHTML = header;
+    }
+
+    function mostrarFim() {
+      let html = '';
+      if (estado.modoJogadores === 2) {
+        const v = estado.pontosP1 > estado.pontosP2 ? '🏆 JOGADOR 1 VENCEU!' : estado.pontosP2 > estado.pontosP1 ? '🏆 JOGADOR 2 VENCEU!' : '🤝 EMPATE!';
+        html = `<p style="font-size:1.2rem;margin:10px 0">J1: ${estado.pontosP1} | J2: ${estado.pontosP2}</p><h2 style="color:var(--orange)">${v}</h2>`;
+      } else html = `<p style="font-size:1.4rem">Total: ${estado.pontos} pontos</p>`;
+      els.endContent.innerHTML = html; mostrarTela('FIM');
+      if (estado.modoJogadores === 2) {
+        let msg = `Desafio encerrado! J1: ${estado.pontosP1} | J2: ${estado.pontosP2}`;
+        msg += estado.pontosP1 > estado.pontosP2 ? ' → J1 venceu!' : estado.pontosP2 > estado.pontosP1 ? ' → J2 venceu!' : ' → Empate!';
+        falar(msg);
+      } else falar('Parabéns! Você completou tudo!');
+    }
+    function reiniciar() { iniciarModo(estado.modo, estado.modoJogadores); }
+
+    // ⌨️ EVENTOS
+    els.input.addEventListener('input', e => {
+      // Aceita letras normais e acentuadas, converte para maiúsculas
+      estado.entrada = e.target.value.replace(/[^a-zA-ZÀ-Úà-ú\s]/g, '').toUpperCase();
+    });
+    els.input.addEventListener('keydown', e => { if (e.key === 'Enter') acaoPrincipal(); });
+
+    // 📱 TELA CHEIA (duplo toque)
+    document.addEventListener('dblclick', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+      else document.exitFullscreen();
+    });
+
+    // 🚀 INICIALIZAÇÃO
+    mostrarTela('MENU');
+  </script>
+</body>
+</html>
